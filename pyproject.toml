@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "marine-autonomy-bench"
+version = "0.1.0"
+description = "Headless small-vessel planning and encounter benchmark"
+requires-python = ">=3.10"
+authors = [{name = "Galeon Engineering", email = "admin@galeonindustries.com"}]
+
+[project.scripts]
+marine-bench = "maritime.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["maritime*"]
