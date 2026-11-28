@@ -50,8 +50,8 @@ def simulate(body):
     margin=number(body.get('margin',20),0,100)
     result=run(name,mode,config=config,model=model,cruise_speed=cruise,margin=margin)
     # Canonical monitors encode fixed geometry and timing: do not apply to edited runs.
-    canonical=(config==original and model==Model() and cruise==3 and margin==20)
-    result['monitor_scope']='Canonical scenario checks' if canonical else 'Not evaluated: edited configuration'
+    canonical=(not name.startswith("multi_") and config==original and model==Model() and cruise==3 and margin==20)
+    result['monitor_scope']='Canonical scenario checks' if canonical else 'Not evaluated: multi-vessel or edited configuration'
     if not canonical: result['rule_checks']={}
     # Python projections use precisely the model used for simulation/prediction.
     for row in result['trace']:

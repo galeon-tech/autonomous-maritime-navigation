@@ -26,7 +26,7 @@ class Planner:
         self.previous_course = None
         self.elapsed = 0
 
-    def plan(self, own, target, goal, polygons=()):
+    def plan(self, own, target, goal, polygons=(), others=()):
         route = bearing(own, goal)
         t, d = cpa(own,target)
         distance = hypot(target.x-own.x, target.y-own.y)
@@ -57,11 +57,14 @@ class Planner:
             course = wrap(reference+radians(offset))
             for speed in (0.0,self.cruise_speed/2,self.cruise_speed):
                 v, obstacle = own, target
+                extra = list(others)
                 minimum, safe = float('inf'), True
                 travel_time = 0
                 for _ in range(self.horizon):
                     nxt, onxt = step(v,course,speed,1,self.model), advance(obstacle,1)
-                    clearance = swept_clearance(v,nxt,obstacle,onxt)
+                    extra_next = [advance(o,1) for o in extra]
+                    clearance = min([swept_clearance(v,nxt,obstacle,onxt)] + [swept_clearance(v,nxt,o,n) for o,n in zip(extra,extra_next)])
+                    extra = extra_next
                     if polygons:
                         clearance = min(clearance, *(polygon_clearance(v,nxt,p) for p in polygons))
                     minimum = min(minimum,clearance)

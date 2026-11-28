@@ -120,3 +120,9 @@ After editing settings, click **Run simulation**. The previous result stays labe
 For frontend development, keep the Python server running and run `npm run dev` in `web/`. Vite proxies `/api` to port 4324. Build with `npm run build` for TypeScript checks and static assets. Backend tests include request validation and model/projection consistency.
 
 API: `GET /api/templates`, `POST /api/run` (JSON with scenario, planner, vessel overrides, model, cruise_speed and margin). Payloads and parameter ranges are bounded; only one simulation runs at a time. The browser handles rendering only; it does not reimplement vessel dynamics or planning.
+
+### On-map telemetry and multiple contacts
+
+The map now contains the live telemetry. Motion is separated into course/speed setpoints, acceleration command, commanded steering angle, actual steering angle, speed and heading. Commands are recorded before each physics step; actual values are shown after that step. Propulsion currently uses an acceleration/deceleration-limited speed controller: **the acceleration command is not motor power, throttle percentage or calibrated thrust**. Steering rate and yaw lag explain the direction response. A genuine power/thrust model remains future work.
+
+Two additional presets are available: `multi_head_on` (two target vessels) and `multi_crossing` (three targets). All targets advance independently and participate in candidate collision checking and measured minimum clearance. Rule policy still follows the primary target; multi-vessel COLREG arbitration is not implemented. Multi-contact presets therefore have no compliance monitor pass. Targets retain constant course/speed; only the primary target is editable in the current UI.
