@@ -1,0 +1,3 @@
+#!/bin/sh
+set -eu
+python3 "$(git rev-parse --show-toplevel)/tools/check_identity.py" message "$1"
