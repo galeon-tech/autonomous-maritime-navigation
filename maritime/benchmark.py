@@ -45,6 +45,7 @@ def run(name, mode='sampling', limit=300, margin=20, variant=0, config=None):
         from dataclasses import replace
         target = replace(target, speed=max(0,target.speed+variant))
     initial = own
+    initial_target = target
     planner = Planner(margin=margin,mode=mode)
     trace, runtimes = [], []
     minimum, path, fallbacks = float('inf'),0.0,0
@@ -63,7 +64,7 @@ def run(name, mode='sampling', limit=300, margin=20, variant=0, config=None):
         path += hypot(nxt.x-own.x,nxt.y-own.y)
         own,target = nxt,onxt
         trace.append(dict(time=tick+1,own=asdict(own),target=asdict(target),
-                          course=course,speed=speed,role=role,infeasible=infeasible))
+                          course=course,speed=speed,role=role,infeasible=infeasible,clearance_m=clearance))
         if clearance <= 0:
             break
         if hypot(own.x-goal.x,own.y-goal.y)<10:
@@ -71,6 +72,8 @@ def run(name, mode='sampling', limit=300, margin=20, variant=0, config=None):
             break
     ordered = sorted(runtimes)
     return dict(scenario=name,planner=mode,variant=variant,reached=reached,
+                initial=asdict(initial),initial_target=asdict(initial_target),goal=asdict(goal),
+                polygons=polygons,margin_m=margin,
                 collision=minimum<=0,minimum_clearance_m=minimum,margin_violation=minimum<margin,
                 elapsed_s=len(trace),path_m=path,infeasible_replans=fallbacks,
                 timeout=not reached and minimum>0,

@@ -84,3 +84,17 @@ Use `Galeon Engineering <admin@galeonindustries.com>` and the `admin-galeon` Git
 | Waypoint baseline | 24 | 7 | 17 | 21 | 6 |
 
 The sampling planner still breaches the 20 m margin in two crossing stand-on variants and one being-overtaken case. The faster overtaking target also triggers a manoeuvre before the monitor's fixed ten-second holding window ends. These are retained failures, not successful compliance results. The current CPA-time escalation heuristic needs replacement with a manoeuvrability-aware decision criterion, and the independent monitor needs scenario-specific expected intervention windows. The passing unit suite covers canonical cases; the broader sweep deliberately exposes these remaining limitations. No thresholds or cases are removed from the output to conceal failures.
+
+## Interactive 2D replay
+
+Open `results/replay.html` directly in a browser (offline, no server or external assets required). The bundled replay includes all eight canonical scenarios and all three planners. To generate another replay, including speed variations:
+
+```sh
+python3 -m maritime.cli --planner all --sweep --html results/replay.html --output results/traces.json
+```
+
+Use Play/Pause, the time slider or single-second steps. Choose a scenario and planner; jump directly to minimum clearance or the first infeasible replan. The sidebar separates instantaneous state from whole-run results and shows margin breaches and failed rule proxies.
+
+Solid lines show recorded travel. The dashed teal line is an 80-second **held-command projection from the displayed state**, calculated using the Python vessel model. It is not the original candidate search or a guarantee of future motion. Hull disks and the margin ring are drawn to map scale; boat symbols are enlarged. Exclusion polygons and the goal are included. Use “All recorded tracks” to include distant targets in the map bounds.
+
+HTML export retains traces automatically and does not change planning decisions. Replay tests verify export, initial states, non-mutation and script-safe data embedding.
