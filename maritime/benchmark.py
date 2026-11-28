@@ -1,7 +1,7 @@
 from dataclasses import asdict
 from math import pi, hypot, radians
 from time import perf_counter
-from .core import Vessel, step, advance, swept_clearance, polygon_clearance, wrap
+from .core import Vessel, step, advance, swept_clearance, polygon_clearance, wrap, Model
 from .planner import Planner
 
 
@@ -37,7 +37,7 @@ def evaluate(trace, initial, encounter):
     return result
 
 
-def run(name, mode='sampling', limit=300, margin=20, variant=0, config=None):
+def run(name, mode='sampling', limit=300, margin=20, variant=0, config=None, model=Model(), cruise_speed=3.0, horizon=80):
     own,target,goal,polygons = scenarios()[name] if config is None else (
         Vessel(**config['own']), Vessel(**config['target']), Vessel(**config['goal']), config.get('polygons',[]))
     # Deterministic speed variation; scenario geometry remains fixed.
@@ -46,7 +46,7 @@ def run(name, mode='sampling', limit=300, margin=20, variant=0, config=None):
         target = replace(target, speed=max(0,target.speed+variant))
     initial = own
     initial_target = target
-    planner = Planner(margin=margin,mode=mode)
+    planner = Planner(margin=margin,mode=mode,model=model,cruise_speed=cruise_speed,horizon=horizon)
     trace, runtimes = [], []
     minimum, path, fallbacks = float('inf'),0.0,0
     reached = False
@@ -56,7 +56,7 @@ def run(name, mode='sampling', limit=300, margin=20, variant=0, config=None):
             course,speed,role,infeasible = planner.plan(own,target,goal,polygons)
             runtimes.append(perf_counter()-start)
             fallbacks += int(infeasible)
-        nxt,onxt = step(own,course,speed,1),advance(target,1)
+        nxt,onxt = step(own,course,speed,1,model),advance(target,1)
         clearance = swept_clearance(own,nxt,target,onxt)
         if polygons:
             clearance = min(clearance, *(polygon_clearance(own,nxt,p) for p in polygons))
@@ -73,7 +73,7 @@ def run(name, mode='sampling', limit=300, margin=20, variant=0, config=None):
     ordered = sorted(runtimes)
     return dict(scenario=name,planner=mode,variant=variant,reached=reached,
                 initial=asdict(initial),initial_target=asdict(initial_target),goal=asdict(goal),
-                polygons=polygons,margin_m=margin,
+                polygons=polygons,margin_m=margin,model=asdict(model),cruise_speed=cruise_speed,horizon=horizon,
                 collision=minimum<=0,minimum_clearance_m=minimum,margin_violation=minimum<margin,
                 elapsed_s=len(trace),path_m=path,infeasible_replans=fallbacks,
                 timeout=not reached and minimum>0,

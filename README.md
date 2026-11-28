@@ -98,3 +98,25 @@ Use Play/Pause, the time slider or single-second steps. Choose a scenario and pl
 Solid lines show recorded travel. The dashed teal line is an 80-second **held-command projection from the displayed state**, calculated using the Python vessel model. It is not the original candidate search or a guarantee of future motion. Hull disks and the margin ring are drawn to map scale; boat symbols are enlarged. Exclusion polygons and the goal are included. Use “All recorded tracks” to include distant targets in the map bounds.
 
 HTML export retains traces automatically and does not change planning decisions. Replay tests verify export, initial states, non-mutation and script-safe data embedding.
+
+## React Navigation Lab
+
+The interactive application runs new simulations in the existing Python engine. Install Node.js 20.19+ or 22.12+ (or a compatible newer release) and Python 3.10+, then from the repository root:
+
+```sh
+cd web
+npm ci
+npm run build
+cd ..
+python3 -m maritime.server
+```
+
+Open **http://127.0.0.1:4324**. The server binds only to loopback. This is a local research tool, not a publicly hosted compute service. Static hosting alone cannot run new Python simulations; the standalone HTML replay remains suitable for sharing without a server.
+
+The UI provides scenario/planner selection, own/target initial positions, headings, speeds and hull disks, destination, cruise speed, clearance margin and assumed motion-response limits. Settings feed the same model in planning, simulation and projections. Engine power and mass are deliberately absent because the model does not support them.
+
+After editing settings, click **Run simulation**. The previous result stays labelled until the new run completes. Inspect playback, nearest approach, infeasible decisions, clearance, outcomes and rule proxies. Canonical monitors are disabled for modified configurations because their fixed geometry and timing assumptions do not generalise to arbitrary edits.
+
+For frontend development, keep the Python server running and run `npm run dev` in `web/`. Vite proxies `/api` to port 4324. Build with `npm run build` for TypeScript checks and static assets. Backend tests include request validation and model/projection consistency.
+
+API: `GET /api/templates`, `POST /api/run` (JSON with scenario, planner, vessel overrides, model, cruise_speed and margin). Payloads and parameter ranges are bounded; only one simulation runs at a time. The browser handles rendering only; it does not reimplement vessel dynamics or planning.

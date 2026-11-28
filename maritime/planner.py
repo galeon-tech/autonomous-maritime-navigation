@@ -1,6 +1,6 @@
 """Encounter-state policy and dynamics-constrained receding-horizon search."""
 from math import radians, hypot, pi
-from .core import bearing, wrap, cpa, step, advance, swept_clearance, polygon_clearance
+from .core import bearing, wrap, cpa, step, advance, swept_clearance, polygon_clearance, Model
 
 
 def classify(own, target):
@@ -16,7 +16,9 @@ def classify(own, target):
 
 
 class Planner:
-    def __init__(self, margin=20.0, horizon=80, mode='sampling'):
+    def __init__(self, margin=20.0, horizon=80, mode='sampling', model=Model(), cruise_speed=3.0):
+        self.model = model
+        self.cruise_speed = min(cruise_speed, model.max_speed)
         self.margin, self.horizon, self.mode = margin, horizon, mode
         self.role = None
         self.original_heading = None
@@ -30,7 +32,7 @@ class Planner:
         distance = hypot(target.x-own.x, target.y-own.y)
         risk = t < 2 * self.horizon and d < self.margin+own.radius+target.radius
         if self.mode == 'waypoint':
-            return route, 3.0, 'waypoint', False
+            return route, self.cruise_speed, 'waypoint', False
         if self.role is None and risk:
             self.role = classify(own,target)
             self.original_heading, self.original_speed = own.heading, own.speed
@@ -49,16 +51,16 @@ class Planner:
         if role in ('head_on','give_way') or emergency:
             offsets = [15,30,45,60,90]  # deliberately conservative supported manoeuvres
         if self.mode == 'cpa':
-            return (wrap(reference+radians(45)), 2.0, role, False) if self.role else (route,3.0,role,False)
+            return (wrap(reference+radians(45)), min(2.0,self.cruise_speed), role, False) if self.role else (route,self.cruise_speed,role,False)
         candidates = []
         for offset in offsets:
             course = wrap(reference+radians(offset))
-            for speed in (0.0,1.5,3.0):
+            for speed in (0.0,self.cruise_speed/2,self.cruise_speed):
                 v, obstacle = own, target
                 minimum, safe = float('inf'), True
                 travel_time = 0
                 for _ in range(self.horizon):
-                    nxt, onxt = step(v,course,speed,1), advance(obstacle,1)
+                    nxt, onxt = step(v,course,speed,1,self.model), advance(obstacle,1)
                     clearance = swept_clearance(v,nxt,obstacle,onxt)
                     if polygons:
                         clearance = min(clearance, *(polygon_clearance(v,nxt,p) for p in polygons))

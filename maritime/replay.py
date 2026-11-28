@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 from math import hypot
-from .core import Vessel, step
+from .core import Vessel, step, Model
 
 
 def write_replay(results, destination):
@@ -14,8 +14,8 @@ def write_replay(results, destination):
         for row in result['trace']:
             state = Vessel(**row['own'])
             points = [[state.x, state.y]]
-            for t in range(80):
-                state = step(state, row['course'], row['speed'], 1)
+            for t in range(result.get("horizon",80)):
+                state = step(state, row['course'], row['speed'], 1, Model(**result.get('model',{})))
                 if t % 4 == 3:
                     points.append([round(state.x, 3), round(state.y, 3)])
                 if hypot(state.x-result['goal']['x'],state.y-result['goal']['y']) < 10:
