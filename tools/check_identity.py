@@ -33,6 +33,7 @@ def message(text):
     for line in text.splitlines():
         if re.match(r"(?i)^\s*(co-authored-by|signed-off-by|reviewed-by|acked-by|tested-by):", line):
             require(line.split(":", 1)[1].strip() == f"{NAME} <{EMAIL}>", "Unapproved attribution trailer")
+    # Private names belong in clone-local configuration, never in public source.
     blocked = run("git", "config", "--local", "--get", "privacy.blockedPattern")
     require(bool(blocked.strip()), "Configure privacy.blockedPattern locally before committing")
     require(not re.search(blocked, text, flags=re.IGNORECASE), "Personal/work attribution in commit message")

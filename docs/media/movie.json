@@ -1,0 +1,305 @@
+{
+  "source_sha256": "7576fd3e8573d4396ecbf509b36f07cad0bda698b6a7d101daa7c85615c57535",
+  "scenario": {
+    "own": {
+      "x": 0,
+      "y": 0,
+      "heading": 0,
+      "speed": 3.0,
+      "yaw_rate": 0.0,
+      "steering": 0.0,
+      "radius": 3.0
+    },
+    "target": {
+      "x": 0,
+      "y": 300,
+      "heading": 3.141592653589793,
+      "speed": 3.0,
+      "yaw_rate": 0.0,
+      "steering": 0.0,
+      "radius": 3.0
+    },
+    "goal": {
+      "x": 0,
+      "y": 600,
+      "heading": 0,
+      "speed": 3.0,
+      "yaw_rate": 0.0,
+      "steering": 0.0,
+      "radius": 3.0
+    },
+    "polygons": [],
+    "extras": [],
+    "maneuvers": []
+  },
+  "checkpoint_selection": "Fixed step schedule, no outcome-based selection",
+  "frames_per_second": 12,
+  "simulation_speed": 30,
+  "viewport": [
+    -100.72913284819154,
+    224.32197546877126,
+    -50,
+    652.7289587173002
+  ],
+  "checkpoints": [
+    {
+      "steps": 0,
+      "sha256": "18a7767e1202967a37662dd552ea02d410da5dc1b16c6bb28ebc568663dde45b",
+      "outcomes": [
+        {
+          "reached": false,
+          "collision": true,
+          "timeout": false,
+          "elapsed_s": 94,
+          "minimum_clearance_m": -0.8184811653139459,
+          "safety_filter": {
+            "enabled": false,
+            "interventions": 0,
+            "infeasible_decisions": 0,
+            "proposed_violations": {
+              "clearance_prediction": 46,
+              "rule13_16_keep_clear": 46
+            },
+            "executed_violations": {
+              "clearance_prediction": 46,
+              "rule13_16_keep_clear": 46
+            }
+          }
+        },
+        {
+          "reached": false,
+          "collision": false,
+          "timeout": true,
+          "elapsed_s": 410,
+          "minimum_clearance_m": 21.44248877974068,
+          "safety_filter": {
+            "enabled": true,
+            "interventions": 19,
+            "infeasible_decisions": 0,
+            "proposed_violations": {
+              "clearance_prediction": 19,
+              "rule13_16_keep_clear": 19
+            },
+            "executed_violations": {}
+          }
+        }
+      ]
+    },
+    {
+      "steps": 32768,
+      "sha256": "d55ed2acb79d0b3dc98cd968bb607efd7b0d4be78ddf7bf0b88c418eeb3032f9",
+      "outcomes": [
+        {
+          "reached": false,
+          "collision": false,
+          "timeout": true,
+          "elapsed_s": 410,
+          "minimum_clearance_m": 29.39938210120291,
+          "safety_filter": {
+            "enabled": false,
+            "interventions": 0,
+            "infeasible_decisions": 0,
+            "proposed_violations": {
+              "rule14_port": 11,
+              "clearance_prediction": 4,
+              "rule13_16_keep_clear": 4
+            },
+            "executed_violations": {
+              "rule14_port": 11,
+              "clearance_prediction": 4,
+              "rule13_16_keep_clear": 4
+            }
+          }
+        },
+        {
+          "reached": false,
+          "collision": false,
+          "timeout": true,
+          "elapsed_s": 410,
+          "minimum_clearance_m": 21.683262669555564,
+          "safety_filter": {
+            "enabled": true,
+            "interventions": 24,
+            "infeasible_decisions": 0,
+            "proposed_violations": {
+              "rule14_port": 18,
+              "clearance_prediction": 14,
+              "rule13_16_keep_clear": 14
+            },
+            "executed_violations": {}
+          }
+        }
+      ]
+    },
+    {
+      "steps": 98304,
+      "sha256": "e3adbbf415e35df461b0ffb4324b7b61864f0df35518c6ba128400d5acd09e6a",
+      "outcomes": [
+        {
+          "reached": true,
+          "collision": false,
+          "timeout": false,
+          "elapsed_s": 280,
+          "minimum_clearance_m": 83.6794661355049,
+          "safety_filter": {
+            "enabled": false,
+            "interventions": 0,
+            "infeasible_decisions": 0,
+            "proposed_violations": {},
+            "executed_violations": {}
+          }
+        },
+        {
+          "reached": true,
+          "collision": false,
+          "timeout": false,
+          "elapsed_s": 280,
+          "minimum_clearance_m": 83.6794661355049,
+          "safety_filter": {
+            "enabled": true,
+            "interventions": 0,
+            "infeasible_decisions": 0,
+            "proposed_violations": {},
+            "executed_violations": {}
+          }
+        }
+      ]
+    },
+    {
+      "steps": 196608,
+      "sha256": "4b600d241a7b00f3252b22a375ecb590ece0447aae45e01a330689a7107a02f9",
+      "outcomes": [
+        {
+          "reached": true,
+          "collision": false,
+          "timeout": false,
+          "elapsed_s": 252,
+          "minimum_clearance_m": 137.9054727963835,
+          "safety_filter": {
+            "enabled": false,
+            "interventions": 0,
+            "infeasible_decisions": 0,
+            "proposed_violations": {},
+            "executed_violations": {}
+          }
+        },
+        {
+          "reached": true,
+          "collision": false,
+          "timeout": false,
+          "elapsed_s": 252,
+          "minimum_clearance_m": 137.9054727963835,
+          "safety_filter": {
+            "enabled": true,
+            "interventions": 0,
+            "infeasible_decisions": 0,
+            "proposed_violations": {},
+            "executed_violations": {}
+          }
+        }
+      ]
+    },
+    {
+      "steps": 327680,
+      "sha256": "3c808602039facc7fd30ae45c2aa365650d68c6ee11c404203f6a89701e041ca",
+      "outcomes": [
+        {
+          "reached": true,
+          "collision": false,
+          "timeout": false,
+          "elapsed_s": 250,
+          "minimum_clearance_m": 120.77166276121768,
+          "safety_filter": {
+            "enabled": false,
+            "interventions": 0,
+            "infeasible_decisions": 0,
+            "proposed_violations": {},
+            "executed_violations": {}
+          }
+        },
+        {
+          "reached": true,
+          "collision": false,
+          "timeout": false,
+          "elapsed_s": 250,
+          "minimum_clearance_m": 120.77166276121768,
+          "safety_filter": {
+            "enabled": true,
+            "interventions": 0,
+            "infeasible_decisions": 0,
+            "proposed_violations": {},
+            "executed_violations": {}
+          }
+        }
+      ]
+    },
+    {
+      "steps": 458752,
+      "sha256": "ea6940bb9def8b22d66881acbdf7c971bd031b500930a8afe14f88c0cf99a854",
+      "outcomes": [
+        {
+          "reached": true,
+          "collision": false,
+          "timeout": false,
+          "elapsed_s": 227,
+          "minimum_clearance_m": 101.04972687683971,
+          "safety_filter": {
+            "enabled": false,
+            "interventions": 0,
+            "infeasible_decisions": 0,
+            "proposed_violations": {},
+            "executed_violations": {}
+          }
+        },
+        {
+          "reached": true,
+          "collision": false,
+          "timeout": false,
+          "elapsed_s": 227,
+          "minimum_clearance_m": 101.04972687683971,
+          "safety_filter": {
+            "enabled": true,
+            "interventions": 0,
+            "infeasible_decisions": 0,
+            "proposed_violations": {},
+            "executed_violations": {}
+          }
+        }
+      ]
+    },
+    {
+      "steps": 602112,
+      "sha256": "691424e33f37a09df9ad0df4ae87d0640bfbbb3dcd1155f45373daeb5f2c86c8",
+      "outcomes": [
+        {
+          "reached": true,
+          "collision": false,
+          "timeout": false,
+          "elapsed_s": 229,
+          "minimum_clearance_m": 102.58725823296206,
+          "safety_filter": {
+            "enabled": false,
+            "interventions": 0,
+            "infeasible_decisions": 0,
+            "proposed_violations": {},
+            "executed_violations": {}
+          }
+        },
+        {
+          "reached": true,
+          "collision": false,
+          "timeout": false,
+          "elapsed_s": 229,
+          "minimum_clearance_m": 102.58725823296206,
+          "safety_filter": {
+            "enabled": true,
+            "interventions": 0,
+            "infeasible_decisions": 0,
+            "proposed_violations": {},
+            "executed_violations": {}
+          }
+        }
+      ]
+    }
+  ]
+}

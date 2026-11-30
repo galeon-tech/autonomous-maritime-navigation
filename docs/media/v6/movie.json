@@ -1,0 +1,355 @@
+{
+  "version": "v6",
+  "source_sha256": "21cd93393bdd45b006b4d744f1a7198b348c2f0100beb916d8720ccf87f8f411",
+  "scenario": {
+    "own": {
+      "x": 0,
+      "y": 0,
+      "heading": 0,
+      "speed": 3.0,
+      "yaw_rate": 0.0,
+      "steering": 0.0,
+      "radius": 3.0
+    },
+    "target": {
+      "x": 0,
+      "y": 300,
+      "heading": 3.141592653589793,
+      "speed": 3.0,
+      "yaw_rate": 0.0,
+      "steering": 0.0,
+      "radius": 3.0
+    },
+    "goal": {
+      "x": 0,
+      "y": 600,
+      "heading": 0,
+      "speed": 3.0,
+      "yaw_rate": 0.0,
+      "steering": 0.0,
+      "radius": 3.0
+    },
+    "polygons": [],
+    "extras": [],
+    "maneuvers": []
+  },
+  "checkpoint_selection": "Fixed step schedule, no outcome-based selection",
+  "frames_per_second": 12,
+  "simulation_speed": 30,
+  "viewport": [
+    -92.6206673992684,
+    616.7521815681922,
+    -586.2339354548712,
+    741.6573093936785
+  ],
+  "checkpoints": [
+    {
+      "steps": 0,
+      "sha256": "39cd51b50af84bd1a03a031c83e7a6873321b85465dae1587ef25dbdeb81112a",
+      "outcomes": [
+        {
+          "reached": false,
+          "collision": false,
+          "timeout": true,
+          "elapsed_s": 410,
+          "minimum_clearance_m": 63.684189787241195,
+          "safety_filter": {
+            "enabled": false,
+            "interventions": 0,
+            "infeasible_decisions": 0,
+            "proposed_violations": {
+              "clearance_prediction": 1,
+              "rule13_16_keep_clear": 1,
+              "rule14_inaction": 1
+            },
+            "executed_violations": {
+              "clearance_prediction": 1,
+              "rule13_16_keep_clear": 1,
+              "rule14_inaction": 1
+            }
+          }
+        },
+        {
+          "reached": false,
+          "collision": false,
+          "timeout": true,
+          "elapsed_s": 410,
+          "minimum_clearance_m": 67.27241950469089,
+          "safety_filter": {
+            "enabled": true,
+            "interventions": 1,
+            "infeasible_decisions": 0,
+            "proposed_violations": {
+              "clearance_prediction": 1,
+              "rule13_16_keep_clear": 1,
+              "rule14_inaction": 1
+            },
+            "executed_violations": {}
+          }
+        }
+      ]
+    },
+    {
+      "steps": 32768,
+      "sha256": "9a2049a9e33d4d7aa88eee2f057cef01cb72cf5421593375b83e32032e64fc96",
+      "outcomes": [
+        {
+          "reached": false,
+          "collision": true,
+          "timeout": false,
+          "elapsed_s": 49,
+          "minimum_clearance_m": 0.0,
+          "safety_filter": {
+            "enabled": false,
+            "interventions": 0,
+            "infeasible_decisions": 0,
+            "proposed_violations": {
+              "clearance_prediction": 25,
+              "rule13_16_keep_clear": 25,
+              "rule14_inaction": 13
+            },
+            "executed_violations": {
+              "clearance_prediction": 25,
+              "rule13_16_keep_clear": 25,
+              "rule14_inaction": 13
+            }
+          }
+        },
+        {
+          "reached": false,
+          "collision": false,
+          "timeout": true,
+          "elapsed_s": 410,
+          "minimum_clearance_m": 20.16080572278014,
+          "safety_filter": {
+            "enabled": true,
+            "interventions": 18,
+            "infeasible_decisions": 0,
+            "proposed_violations": {
+              "clearance_prediction": 18,
+              "rule13_16_keep_clear": 18,
+              "rule14_inaction": 13,
+              "rule14_port": 3
+            },
+            "executed_violations": {}
+          }
+        }
+      ]
+    },
+    {
+      "steps": 98304,
+      "sha256": "43f295d7a39d3edd5812fd863a87c90ef0d62b01e34c887670605f68d11cf4d2",
+      "outcomes": [
+        {
+          "reached": false,
+          "collision": false,
+          "timeout": true,
+          "elapsed_s": 410,
+          "minimum_clearance_m": 20.14286510794703,
+          "safety_filter": {
+            "enabled": false,
+            "interventions": 0,
+            "infeasible_decisions": 0,
+            "proposed_violations": {
+              "clearance_prediction": 16,
+              "rule13_16_keep_clear": 16,
+              "rule14_port": 21
+            },
+            "executed_violations": {
+              "clearance_prediction": 16,
+              "rule13_16_keep_clear": 16,
+              "rule14_port": 21
+            }
+          }
+        },
+        {
+          "reached": false,
+          "collision": false,
+          "timeout": true,
+          "elapsed_s": 410,
+          "minimum_clearance_m": 20.122350724291373,
+          "safety_filter": {
+            "enabled": true,
+            "interventions": 20,
+            "infeasible_decisions": 0,
+            "proposed_violations": {
+              "clearance_prediction": 20,
+              "rule13_16_keep_clear": 20,
+              "rule14_port": 2
+            },
+            "executed_violations": {}
+          }
+        }
+      ]
+    },
+    {
+      "steps": 196608,
+      "sha256": "7e0a0171b6ead707b1ed69f24f99085d8917f4a88f6e1991a00a6d0aab97a49b",
+      "outcomes": [
+        {
+          "reached": false,
+          "collision": true,
+          "timeout": false,
+          "elapsed_s": 49,
+          "minimum_clearance_m": 0.0,
+          "safety_filter": {
+            "enabled": false,
+            "interventions": 0,
+            "infeasible_decisions": 0,
+            "proposed_violations": {
+              "clearance_prediction": 25,
+              "rule13_16_keep_clear": 25,
+              "rule14_inaction": 13
+            },
+            "executed_violations": {
+              "clearance_prediction": 25,
+              "rule13_16_keep_clear": 25,
+              "rule14_inaction": 13
+            }
+          }
+        },
+        {
+          "reached": false,
+          "collision": false,
+          "timeout": true,
+          "elapsed_s": 410,
+          "minimum_clearance_m": 63.18562570227036,
+          "safety_filter": {
+            "enabled": true,
+            "interventions": 3,
+            "infeasible_decisions": 0,
+            "proposed_violations": {
+              "clearance_prediction": 3,
+              "rule13_16_keep_clear": 3,
+              "rule14_inaction": 3
+            },
+            "executed_violations": {}
+          }
+        }
+      ]
+    },
+    {
+      "steps": 327680,
+      "sha256": "c1c19877856766041672c1ce9ffb71d28680ccf8399f7be41dad87f69decbd1a",
+      "outcomes": [
+        {
+          "reached": false,
+          "collision": false,
+          "timeout": true,
+          "elapsed_s": 410,
+          "minimum_clearance_m": 29.13272303620009,
+          "safety_filter": {
+            "enabled": false,
+            "interventions": 0,
+            "infeasible_decisions": 0,
+            "proposed_violations": {
+              "clearance_prediction": 10,
+              "rule13_16_keep_clear": 10
+            },
+            "executed_violations": {
+              "clearance_prediction": 10,
+              "rule13_16_keep_clear": 10
+            }
+          }
+        },
+        {
+          "reached": false,
+          "collision": false,
+          "timeout": true,
+          "elapsed_s": 410,
+          "minimum_clearance_m": 35.687338495448245,
+          "safety_filter": {
+            "enabled": true,
+            "interventions": 5,
+            "infeasible_decisions": 0,
+            "proposed_violations": {
+              "clearance_prediction": 5,
+              "rule13_16_keep_clear": 5
+            },
+            "executed_violations": {}
+          }
+        }
+      ]
+    },
+    {
+      "steps": 458752,
+      "sha256": "5e992366d9a9340abb6072b610aa5d0703c85737fbdabca557e4ff0bd204bfe3",
+      "outcomes": [
+        {
+          "reached": false,
+          "collision": false,
+          "timeout": true,
+          "elapsed_s": 410,
+          "minimum_clearance_m": 63.91307854146612,
+          "safety_filter": {
+            "enabled": false,
+            "interventions": 0,
+            "infeasible_decisions": 0,
+            "proposed_violations": {},
+            "executed_violations": {}
+          }
+        },
+        {
+          "reached": false,
+          "collision": false,
+          "timeout": true,
+          "elapsed_s": 410,
+          "minimum_clearance_m": 63.91307854146612,
+          "safety_filter": {
+            "enabled": true,
+            "interventions": 0,
+            "infeasible_decisions": 0,
+            "proposed_violations": {},
+            "executed_violations": {}
+          }
+        }
+      ]
+    },
+    {
+      "steps": 602112,
+      "sha256": "9b268ff01f824ccfdd05ec6356ccecf1833f962c71a3f336de7ca0f09ba45bfe",
+      "outcomes": [
+        {
+          "reached": true,
+          "collision": false,
+          "timeout": false,
+          "elapsed_s": 363,
+          "minimum_clearance_m": 5.003957482135203,
+          "safety_filter": {
+            "enabled": false,
+            "interventions": 0,
+            "infeasible_decisions": 0,
+            "proposed_violations": {
+              "clearance_prediction": 35,
+              "rule13_16_keep_clear": 35,
+              "rule14_inaction": 13
+            },
+            "executed_violations": {
+              "clearance_prediction": 35,
+              "rule13_16_keep_clear": 35,
+              "rule14_inaction": 13
+            }
+          }
+        },
+        {
+          "reached": true,
+          "collision": false,
+          "timeout": false,
+          "elapsed_s": 380,
+          "minimum_clearance_m": 30.652159475456344,
+          "safety_filter": {
+            "enabled": true,
+            "interventions": 3,
+            "infeasible_decisions": 0,
+            "proposed_violations": {
+              "clearance_prediction": 3,
+              "rule13_16_keep_clear": 3,
+              "rule14_inaction": 1
+            },
+            "executed_violations": {}
+          }
+        }
+      ]
+    }
+  ]
+}

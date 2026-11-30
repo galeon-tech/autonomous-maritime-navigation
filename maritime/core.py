@@ -118,3 +118,21 @@ def polygon_clearance(a, b, poly):
         distance = min(distance, point_segment_distance(p,u,v), point_segment_distance(q,u,v),
                        point_segment_distance(u,p,q), point_segment_distance(v,p,q))
     return distance-a.radius
+
+
+def advance_scene(own, contacts, polygons, course, speed, model=Model()):
+    """One authoritative one-second physics/collision transition for every policy."""
+    nxt=step(own,course,speed,1,model)
+    following=[advance(v,1) for v in contacts]
+    clearances={f'T{i+1}':swept_clearance(own,nxt,v,n) for i,(v,n) in enumerate(zip(contacts,following))}
+    clearances.update({f'P{i+1}':polygon_clearance(own,nxt,p) for i,p in enumerate(polygons)})
+    return nxt,following,clearances
+
+
+def apply_maneuvers(contacts, maneuvers, time):
+    contacts=list(contacts)
+    for change in maneuvers:
+        if change['time']==time:
+            i=change['contact']
+            contacts[i]=replace(contacts[i],heading=change['heading'],speed=change['speed'])
+    return contacts

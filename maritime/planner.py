@@ -1,5 +1,10 @@
-"""Encounter-state policy and dynamics-constrained receding-horizon search."""
+"""Encounter-state policy and dynamics-constrained receding-horizon search.
+
+Contact slots must remain stable during a run. Rules and escalation thresholds
+are research approximations for power-driven vessels in sight, not certification.
+"""
 from math import radians, hypot, pi
+from .routing import route_to
 from .core import bearing, wrap, cpa, step, advance, swept_clearance, polygon_clearance, Model
 
 
@@ -24,65 +29,112 @@ class Planner:
         self.original_heading = None
         self.original_speed = None
         self.previous_course = None
-        self.elapsed = 0
+        self.encounters = {}
+        self.escalated = set()
+        self.diagnostics = {}
+
+    def rollout(self, own, contacts, goal, polygons, course, speed, hold_checks=False):
+        """All-contact swept checking. Stand-on deferral has a bounded lookahead.
+
+        A non-escalated stand-on contact is checked over the next control period;
+        secondary contacts and polygons always get the full prediction horizon.
+        This preserves the explicit Rule-17 research trigger, not a safety proof.
+        """
+        vessel, traffic = own, list(contacts)
+        minimum = float('inf')
+        for tick in range(self.horizon):
+            nxt = step(vessel, course, speed, 1, self.model)
+            following = [advance(v, 1) for v in traffic]
+            clearances = [polygon_clearance(vessel, nxt, p) for p in polygons]
+            for index, (v, vn) in enumerate(zip(traffic, following)):
+                if hold_checks and index == self.focus and tick >= 2:
+                    continue
+                clearances.append(swept_clearance(vessel, nxt, v, vn))
+            clearance = min(clearances, default=float('inf'))
+            minimum = min(minimum, clearance)
+            if clearance < self.margin:
+                return False, minimum, nxt, tick + 1
+            vessel, traffic = nxt, following
+            if hypot(vessel.x-goal.x, vessel.y-goal.y) < 10:
+                break
+        return True, minimum, vessel, tick + 1
 
     def plan(self, own, target, goal, polygons=(), others=()):
-        route = bearing(own, goal)
-        t, d = cpa(own,target)
-        distance = hypot(target.x-own.x, target.y-own.y)
-        risk = t < 2 * self.horizon and d < self.margin+own.radius+target.radius
-        if self.mode == 'waypoint':
-            return route, self.cruise_speed, 'waypoint', False
-        if self.role is None and risk:
-            self.role = classify(own,target)
-            self.original_heading, self.original_speed = own.heading, own.speed
-        # Persist responsibilities until the other vessel is behind and opening.
-        opening = sum((b-a)* (vb-va) for a,b,va,vb in zip(
-            (own.x,own.y),(target.x,target.y),own.velocity,target.velocity)) > 0
-        if self.role and opening and distance > self.margin+own.radius+target.radius+40:
-            self.role = None
+        waypoint, _ = route_to(own, goal, polygons if self.mode == 'sampling' else (), self.margin)
+        route = bearing(own, waypoint)
+        contacts = [target, *others]
+        active, reports = [], []
+        for index, contact in enumerate(contacts):
+            t, d = cpa(own, contact)
+            distance = hypot(contact.x-own.x, contact.y-own.y)
+            risk = t < 2*self.horizon and d < self.margin+own.radius+contact.radius
+            opening = sum((b-a)*(vb-va) for a,b,va,vb in zip(
+                (own.x,own.y),(contact.x,contact.y),own.velocity,contact.velocity)) > 0
+            if index not in self.encounters and risk:
+                role = 'obstacle' if contact.speed == 0 else classify(own, contact)
+                self.encounters[index] = (role, own.heading, own.speed)
+            if index in self.encounters and opening and distance > self.margin+own.radius+contact.radius+40:
+                del self.encounters[index]
+                self.escalated.discard(index)
+            role = self.encounters.get(index, ('clear',))[0]
+            if role in ('stand_on','overtaken') and risk and t < (75 if role == 'overtaken' else 40):
+                self.escalated.add(index)
+            # Once avoiding a non-yielding vessel, do not undo the manoeuvre just
+            # because its first effect improved CPA. Clear only when opening/clear.
+            emergency = index in self.escalated
+            reports.append(dict(contact=f'T{index+1}', role=role, tcpa_s=t,
+                                predicted_hull_clearance_m=d-own.radius-contact.radius,
+                                risk=risk, escalation=emergency))
+            if role != 'clear':
+                # Resolve immediate escalations, then give-way duties, then holds.
+                priority = 0 if emergency else (1 if role in ('head_on','give_way','overtaking','obstacle') else 2)
+                active.append((priority, t, index))
+        self.focus = min(active)[2] if active else None
+        state = self.encounters.get(self.focus)
+        self.role = state[0] if state else None
+        self.original_heading = state[1] if state else None
+        self.original_speed = state[2] if state else None
         role = self.role or 'clear'
-        # Explicit research trigger for Rule 17 escalation, not statutory thresholds.
-        emergency = role in ('stand_on','overtaken') and risk and t < (75 if role == 'overtaken' else 40)
-        if role in ('stand_on','overtaken') and not emergency:
-            return self.original_heading, self.original_speed, role, False
-        reference = self.original_heading if self.role else route
-        offsets = [0, 15, 30, 45, 60, 90, -15, -30, -60, -90]
-        if role in ('head_on','give_way') or emergency:
-            offsets = [15,30,45,60,90]  # deliberately conservative supported manoeuvres
+        self.diagnostics = dict(contacts=reports, focus_contact=None if self.focus is None else f'T{self.focus+1}',
+                                reason='candidate_search', feasible_candidates=0)
+        if self.mode == 'waypoint':
+            self.diagnostics['reason'] = 'unprotected_waypoint_baseline'
+            return route, self.cruise_speed, 'waypoint', False
+        emergency = any(r['escalation'] for r in reports)
+        must_give_way = any(r['role'] in ('head_on','give_way') for r in reports)
+        if role in ('stand_on','overtaken') and not emergency and not must_give_way:
+            safe, _, _, _ = self.rollout(own, contacts, goal, polygons,
+                                         self.original_heading, self.original_speed, hold_checks=True)
+            if safe:
+                self.diagnostics['reason'] = 'stand_on_hold'
+                return self.original_heading, self.original_speed, role, False
+            self.diagnostics['reason'] = 'hold_blocked_by_safety_check'
+        reference = self.original_heading if state else route
         if self.mode == 'cpa':
-            return (wrap(reference+radians(45)), min(2.0,self.cruise_speed), role, False) if self.role else (route,self.cruise_speed,role,False)
+            self.diagnostics['reason'] = 'unprotected_cpa_baseline'
+            return (wrap(reference+radians(45)), min(2.0,self.cruise_speed), role, False) if state else (route,self.cruise_speed,role,False)
+        offsets = [0,15,30,45,60,90,-15,-30,-60,-90]
+        if must_give_way or emergency:
+            offsets = [15,30,45,60,90]
         candidates = []
         for offset in offsets:
             course = wrap(reference+radians(offset))
             for speed in (0.0,self.cruise_speed/2,self.cruise_speed):
-                v, obstacle = own, target
-                extra = list(others)
-                minimum, safe = float('inf'), True
-                travel_time = 0
-                for _ in range(self.horizon):
-                    nxt, onxt = step(v,course,speed,1,self.model), advance(obstacle,1)
-                    extra_next = [advance(o,1) for o in extra]
-                    clearance = min([swept_clearance(v,nxt,obstacle,onxt)] + [swept_clearance(v,nxt,o,n) for o,n in zip(extra,extra_next)])
-                    extra = extra_next
-                    if polygons:
-                        clearance = min(clearance, *(polygon_clearance(v,nxt,p) for p in polygons))
-                    minimum = min(minimum,clearance)
-                    if clearance < self.margin:
-                        safe = False
-                        break
-                    v, obstacle = nxt,onxt
-                    travel_time += 1
-                    if hypot(v.x-goal.x,v.y-goal.y) < 10:
-                        break
+                safe, minimum, vessel, duration = self.rollout(own, contacts, waypoint, polygons, course, speed)
                 if safe:
-                    cost = hypot(v.x-goal.x,v.y-goal.y) + .2*travel_time + 10*abs(wrap(course-route))
+                    _, remaining = route_to(vessel, goal, polygons, self.margin)
+                    if remaining == float('inf'): continue
+                    cost = remaining + .2*duration + 10*abs(wrap(course-route))
                     if self.previous_course is not None:
                         cost += 12*abs(wrap(course-self.previous_course))
-                    candidates.append((cost,course,speed))
+                    # Prefer breathing room, saturating at twice the configured margin.
+                    cost += 30*max(0, 2*self.margin-minimum)/max(1,self.margin)
+                    candidates.append((cost,course,speed,minimum))
+        self.diagnostics['feasible_candidates'] = len(candidates)
         if not candidates:
-            # No safety guarantee: maintain heading and decelerate, report infeasibility.
+            self.diagnostics['reason'] = 'no_feasible_sample'
             return own.heading,0.0,role,True
-        _, course,speed = min(candidates)
+        _, course,speed,minimum = min(candidates)
+        self.diagnostics['predicted_minimum_clearance_m'] = minimum
         self.previous_course = course
         return course,speed,role,False
